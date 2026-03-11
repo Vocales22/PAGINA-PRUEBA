@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Moderno</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos generales y reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f4f7fe;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Menú lateral (Sidebar) */
+        .sidebar {
+            width: 260px;
+            background-color: #111827;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar.active {
+            margin-left: -260px; /* Ocultar sidebar */
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #1f2937;
+            letter-spacing: 2px;
+        }
+
+        .menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .menu li {
+            padding: 15px 25px;
+            transition: all 0.3s;
+        }
+
+        .menu li a {
+            color: #9ca3af;
+            text-decoration: none;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu li:hover, .menu li.active {
+            background-color: #1f2937;
+            border-left: 4px solid #3b82f6;
+        }
+
+        .menu li:hover a, .menu li.active a {
+            color: #fff;
+        }
+
+        /* Contenido Principal */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        /* Barra superior (Topbar) */
+        .topbar {
+            background-color: #fff;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .toggle-btn {
+            font-size: 20px;
+            cursor: pointer;
+            color: #4b5563;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Contenedor de las tarjetas */
+        .dashboard-content {
+            padding: 30px;
+        }
+
+        .dashboard-header {
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h1 {
+            color: #111827;
+            font-size: 28px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-info h3 {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .card-info h2 {
+            font-size: 28px;
+            color: #111827;
+        }
+
+        .card-icon {
+            font-size: 30px;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+        }
+
+        .icon-blue { background-color: #e0f2fe; color: #0284c7; }
+        .icon-green { background-color: #dcfce7; color: #16a34a; }
+        .icon-purple { background-color: #f3e8ff; color: #9333ea; }
+        .icon-orange { background-color: #ffedd5; color: #ea580c; }
+
+        /* Tabla de Actividad Reciente */
+        .recent-table {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .recent-table h2 {
+            margin-bottom: 20px;
+            color: #111827;
+            font-size: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.completed { background-color: #dcfce7; color: #16a34a; }
+        .status.pending { background-color: #fef3c7; color: #d97706; }
+
+        /* Responsividad */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                height: 100vh;
+                z-index: 100;
+                margin-left: -260px;
+            }
+            .sidebar.active {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-chart-pie"></i> MiPanel
+        </div>
+        <ul class="menu">
+            <li class="active"><a href="#"><i class="fa-solid fa-house"></i> Inicio</a></li>
+            <li><a href="#"><i class="fa-solid fa-users"></i> Usuarios</a></li>
+            <li><a href="#"><i class="fa-solid fa-chart-line"></i> Analíticas</a></li>
+            <li><a href="#"><i class="fa-solid fa-box"></i> Productos</a></li>
+            <li><a href="#"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-content">
+        
+        <header class="topbar">
+            <div class="toggle-btn" id="toggle-btn">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            <div class="user-profile">
+                <span>Hola, Administrador</span>
+                <img src="https://i.pravatar.cc/150?img=11" alt="Perfil">
+            </div>
+        </header>
+
+        <main class="dashboard-content">
+            <div class="dashboard-header">
+                <h1>Resumen General</h1>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Ventas Totales</h3>
+                        <h2>$24,500</h2>
+                    </div>
+                    <div class="card-icon icon-blue">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Nuevos Usuarios</h3>
+                        <h2>1,250</h2>
+                    </div>
+                    <div class="card-icon icon-green">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Visitas</h3>
+                        <h2>15,400</h2>
+                    </div>
+                    <div class="card-icon icon-purple">
+                        <i class="fa-solid fa-eye"></i>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-info">
+                        <h3>Pendientes</h3>
+                        <h2>45</h2>
+                    </div>
+                    <div class="card-icon icon-orange">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-table">
+                <h2>Últimas Transacciones</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID Orden</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#001</td>
+                            <td>Carlos Rodríguez</td>
+                            <td>10 Mar 2026</td>
+                            <td>$150.00</td>
+                            <td><span class="status completed">Completado</span></td>
+                        </tr>
+                        <tr>
+                            <td>#002</td>
+                            <td>María Gómez</td>
+                            <td>09 Mar 2026</td>
+                            <td>$85.50</td>
+                            <td><span class="status pending">Pendiente</span></td>
+                        </tr>
+                        <tr>
+                            <td>#003</td>
+                            <td>Juan Pérez</td>
+                            <td>08 Mar 2026</td>
+                            <td>$320.00</td>
+                            <td><span class="status completed">Completado</span></td>
+                        </tr>
+                        <tr>
+                            <td>#004</td>
+                            <td>Ana López</td>
+                            <td>08 Mar 2026</td>
+                            <td>$45.00</td>
+                            <td><span class="status completed">Completado</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('toggle-btn');
+        const sidebar = document.getElementById('sidebar');
+
+        toggleBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+    </script>
+</body>
+</html>
